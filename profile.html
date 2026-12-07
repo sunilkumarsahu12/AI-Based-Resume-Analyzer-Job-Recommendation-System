@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="profile-page" data-profile-page>
+    <section class="page-heading container profile-page-heading">
+        <p class="eyebrow">Career Profile</p>
+        <h1>Tell us what you know</h1>
+        <p>Add your skills and interests to discover IT roles that fit your current knowledge and plan what to learn next.</p>
+    </section>
+
+    <section class="container profile-form-wrap">
+        <form class="profile-form" method="post" action="{{ url_for('profile') }}" data-profile-form>
+            <section class="profile-section" aria-labelledby="profile-background-heading">
+                <div class="profile-section-heading">
+                    <span class="profile-section-index" aria-hidden="true">01</span>
+                    <div>
+                        <h2 id="profile-background-heading">Education and experience</h2>
+                        <p>Optional context can help refine your matches.</p>
+                    </div>
+                </div>
+                <div class="profile-field-grid">
+                    <label for="education_level">Education level
+                        <select id="education_level" name="education_level">
+                            <option value="">Select if you wish</option>
+                            {% for level in education_levels %}
+                                <option value="{{ level }}" {% if form_values.get('education_level') == level %}selected{% endif %}>{{ level }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label for="degree">Degree or specialization
+                        <input id="degree" name="degree" type="text" maxlength="500" value="{{ form_values.get('degree', '') }}" placeholder="e.g., Computer Science">
+                    </label>
+                    <label for="graduation_year">Graduation year
+                        <input id="graduation_year" name="graduation_year" type="number" min="1950" max="2100" value="{{ form_values.get('graduation_year', '') }}" placeholder="e.g., 2027">
+                    </label>
+                    <label for="experience_level">Experience level
+                        <select id="experience_level" name="experience_level">
+                            <option value="">Select if you wish</option>
+                            {% for level in experience_levels %}
+                                <option value="{{ level }}" {% if form_values.get('experience_level') == level %}selected{% endif %}>{{ level }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+            </section>
+
+            <section class="profile-section" aria-labelledby="profile-skills-heading">
+                <div class="profile-section-heading">
+                    <span class="profile-section-index" aria-hidden="true">02</span>
+                    <div>
+                        <h2 id="profile-skills-heading">Skills you know</h2>
+                        <p>Search the catalogue or add a skill that is not listed.</p>
+                    </div>
+                </div>
+                <div class="profile-autocomplete" data-profile-skill-picker>
+                    <label for="profile-skill-input">Add a skill</label>
+                    <div class="profile-input-with-icon">
+                        <input
+                            id="profile-skill-input"
+                            type="text"
+                            maxlength="80"
+                            placeholder="Type a skill, e.g. Python, SQL, Power BI"
+                            autocomplete="off"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-controls="profile-skill-suggestions"
+                            aria-expanded="false"
+                            aria-describedby="profile-skill-help profile-skill-status"
+                            data-profile-skill-input
+                        >
+                    </div>
+                    <ul id="profile-skill-suggestions" class="profile-suggestions" role="listbox" aria-label="Skill suggestions" hidden data-profile-skill-suggestions></ul>
+                    <p id="profile-skill-help" class="profile-field-help">Choose a suggestion or press Enter to add your own skill. Add up to 20 skills.</p>
+                    <p id="profile-skill-status" class="profile-skill-status" role="status" aria-live="polite" data-profile-skill-status></p>
+                </div>
+                <ul class="profile-selected-skills" aria-label="Selected skills" data-profile-selected-skills>
+                    {% for skill in selected_profile_skills %}
+                        <li class="profile-skill-chip" data-skill-chip>
+                            <span>{{ skill }}</span>
+                            <input type="hidden" name="profile_skills" value="{{ skill }}">
+                            <button type="button" aria-label="Remove {{ skill }}" data-remove-skill>×</button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="profile-section" aria-labelledby="profile-interests-heading">
+                <div class="profile-section-heading">
+                    <span class="profile-section-index" aria-hidden="true">03</span>
+                    <div>
+                        <h2 id="profile-interests-heading">Career interests</h2>
+                        <p>Optional preferences help add context to role matching.</p>
+                    </div>
+                </div>
+                <div class="profile-field-grid profile-interest-grid">
+                    <label for="interests">Areas of interest
+                        <input id="interests" name="interests" type="text" maxlength="500" value="{{ form_values.get('interests', '') }}" placeholder="e.g., data analysis, web applications, cloud">
+                    </label>
+                    <div class="profile-category-field">
+                        <span class="profile-field-label">Preferred career category <span>(optional)</span></span>
+                        <input type="hidden" name="preferred_category" value="{{ form_values.get('preferred_category', '') }}" data-preferred-category>
+                        <div class="profile-category-chips" role="group" aria-label="Preferred career category">
+                            {% for category in categories %}
+                                <button type="button" class="profile-category-chip{% if form_values.get('preferred_category') == category %} is-selected{% endif %}" aria-pressed="{{ 'true' if form_values.get('preferred_category') == category else 'false' }}" data-category-value="{{ category }}">{{ category }}</button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="profile-autocomplete profile-role-picker" data-profile-role-picker>
+                        <label for="target-role-search">Target IT role <span>(optional)</span></label>
+                        <input type="hidden" id="target-role" name="target_role" value="{{ form_values.get('target_role', '') }}" data-target-role>
+                        <input
+                            id="target-role-search"
+                            type="text"
+                            placeholder="Search roles, e.g. Data Analyst"
+                            autocomplete="off"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-controls="profile-role-suggestions"
+                            aria-expanded="false"
+                            data-profile-role-input
+                            value="{% for role in roles %}{% if role.role_id == form_values.get('target_role') %}{{ role.title }}{% endif %}{% endfor %}"
+                        >
+                        <ul id="profile-role-suggestions" class="profile-suggestions" role="listbox" aria-label="Target role suggestions" hidden data-profile-role-suggestions></ul>
+                        <p class="profile-field-help">A target role helps focus your recommendations; leave blank if you are exploring.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="profile-submit-row">
+                <p class="profile-submit-note">Add at least one skill for personalized matches. Skills are matched against the project's career catalogue; scores are not hiring probabilities.</p>
+                <button class="button button-primary profile-submit-button" type="submit">Find My Career Matches</button>
+            </div>
+        </form>
+    </section>
+    <script type="application/json" id="profile-catalogue-data">{{ {"skills": skills, "roles": role_options}|tojson }}</script>
+</div>
+{% endblock %}

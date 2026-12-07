@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container empty-state page-empty">
+    <p class="eyebrow">Something went wrong</p>
+    <h1>The page couldn't be completed</h1>
+    <p>Please try again. Your profile can be submitted again from the career profile page.</p>
+    <a class="button button-primary" href="{{ url_for('profile') }}">Back to profile</a>
+</section>
+{% endblock %}

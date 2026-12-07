@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="assistant-page">
+<section class="page-heading container assistant-page-heading">
+    <p class="eyebrow">Local AI · IT career guidance</p>
+    <h1>AI Career Assistant</h1>
+    <p>Ask about IT roles, skills, recommendations, learning plans, or interview preparation. Replies are generated locally by Ollama and grounded in this project's career catalogue when relevant.</p>
+</section>
+<section class="container assistant-layout">
+    <div class="chat-card" data-chat-root>
+        <div class="chat-toolbar">
+            <div>
+                <strong>Career Compass Assistant</strong>
+                <span class="chat-local-status">Local model: {{ config["OLLAMA_MODEL"] }}</span>
+            </div>
+            <button type="button" class="button button-secondary button-small" data-new-chat>New chat</button>
+        </div>
+        <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-relevant="additions text">
+            {% if history %}
+                {% for item in history %}
+                    <article class="chat-message chat-{{ item.role }}" data-role="{{ item.role }}">
+                        <span class="chat-speaker">{{ "You" if item.role == "user" else "Career Assistant" }}</span>
+                        <p>{{ item.content }}</p>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <article class="chat-message chat-assistant welcome-message" data-welcome>
+                    <span class="chat-speaker">Career Assistant</span>
+                    <p>Hi! I can help you explore IT careers, understand role skills, review your skill gaps, or plan what to learn next. What are you working toward?</p>
+                </article>
+            {% endif %}
+        </div>
+        <div class="chat-error" data-chat-error role="alert" hidden></div>
+        <form class="chat-form" data-chat-form>
+            <label class="chat-input-label" for="chat-message-input">Your message</label>
+            <textarea id="chat-message-input" name="message" rows="2" maxlength="1200" required placeholder="Ask a question about an IT career..." data-chat-input></textarea>
+            <div class="chat-form-actions">
+                <span class="field-help">Enter to send · Shift+Enter for a new line</span>
+                <button class="button button-primary" type="submit" data-send-button>Send</button>
+            </div>
+        </form>
+        <div class="suggestion-area">
+            <p class="field-help">Try one of these:</p>
+            <div class="suggestion-list">
+                <button type="button" class="suggestion-button" data-suggestion="I know Python and SQL. Which IT roles could suit me?">Which roles suit my skills?</button>
+                <button type="button" class="suggestion-button" data-suggestion="What skills are required for a Python Developer?">Python Developer skills</button>
+                <button type="button" class="suggestion-button" data-suggestion="Create a beginner learning roadmap for Data Analyst.">Create a learning roadmap</button>
+                <button type="button" class="suggestion-button" data-suggestion="Give me entry-level IT interview preparation tips.">Interview preparation</button>
+            </div>
+        </div>
+    </div>
+    <aside class="info-card assistant-info">
+        <h2>Career-focused and local</h2>
+        <p>This assistant only supports IT careers, technical learning, and job preparation. It redirects unrelated questions and asks for clarification when a request is unclear.</p>
+        <p>Role requirements and recommendation results come from the project dataset and Stage 2 services. Generated explanations are guidance, not hiring decisions.</p>
+        <p>Messages are sent to the Ollama service on this computer only. There is no hosted AI service or API key. Conversation history is kept in server memory for this browser session and is cleared by New chat or when the app restarts.</p>
+        <p>Do not enter passwords, secrets, or information you do not want included in a local AI prompt.</p>
+        <p class="fine-print">Full resume file analysis is planned for a later stage and is not available here.</p>
+    </aside>
+</section>
+</div>
+{% endblock %}

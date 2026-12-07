@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow">{{ role.category }}</p>
+    <h1>{{ role.title }}</h1>
+    <p>{{ role.description }}</p>
+</section>
+<section class="container detail-layout">
+    <article class="form-card detail-card">
+        <div class="coverage-panel">
+            <div>
+                <p class="eyebrow">Essential skill coverage</p>
+                <strong class="coverage-number">{{ "%.1f"|format(gap.essential_skill_coverage_percent) }}%</strong>
+            </div>
+            <p>This measures the essential requirements in the catalogue that match your skills. Missing skills are learning opportunities, not a judgment about your ability.</p>
+        </div>
+        <div class="match-columns">
+            <div>
+                <h2>Essential skills</h2>
+                {% if role.required_skills %}
+                    <ul class="tag-list">{% for skill in role.required_skills %}<li class="{% if skill in gap.matched_essential_skills %}tag-matched{% else %}tag-missing{% endif %}">{{ skill }}</li>{% endfor %}</ul>
+                {% endif %}
+                {% for group in gap.alternative_skill_groups %}
+                    <h3>{{ group.group }} (choose one)</h3>
+                    <ul class="tag-list">{% for skill in group.alternatives %}<li class="{% if skill in group.matched_alternatives %}tag-matched{% else %}tag-missing{% endif %}">{{ skill }}</li>{% endfor %}</ul>
+                {% endfor %}
+            </div>
+            <div>
+                <h2>Optional skills</h2>
+                {% if role.optional_skills %}
+                    <ul class="tag-list">{% for skill in role.optional_skills %}<li class="{% if skill in gap.matched_optional_skills %}tag-matched{% else %}tag-optional{% endif %}">{{ skill }}</li>{% endfor %}</ul>
+                {% else %}<p>No optional skills are listed.</p>{% endif %}
+            </div>
+        </div>
+        {% if has_profile %}
+            <h2>Your skills already matched</h2>
+            {% set matched_alternative_skills = [] %}
+            {% for group in gap.alternative_skill_groups %}
+                {% set _ = matched_alternative_skills.extend(group.matched_alternatives) %}
+            {% endfor %}
+            {% if gap.matched_essential_skills or matched_alternative_skills or gap.matched_optional_skills %}
+                <ul class="tag-list">{% for skill in gap.matched_essential_skills + matched_alternative_skills + gap.matched_optional_skills %}<li class="tag-matched">{{ skill }}</li>{% endfor %}</ul>
+            {% else %}<p>No exact catalogue skills matched yet. You can use the skill-gap page to enter your skills.</p>{% endif %}
+        {% else %}
+            <p class="notice notice-neutral">Create a profile to compare your skills on this page.</p>
+        {% endif %}
+        <h2>Suggested next skills</h2>
+        {% if gap.recommended_next_skills %}
+            <ol class="compact-list">{% for skill in gap.recommended_next_skills %}<li>{{ skill }}</li>{% endfor %}</ol>
+        {% else %}<p>All listed requirements currently match your profile.</p>{% endif %}
+        <h2>Beginner learning roadmap</h2>
+        <div class="roadmap-list">
+            {% for stage, recommendation in role.roadmap %}
+                <article class="roadmap-stage">
+                    <h3>{{ stage|capitalize }}</h3>
+                    <p>{{ recommendation }}</p>
+                </article>
+            {% endfor %}
+        </div>
+        <p class="notice notice-neutral">Typical entry-level guidance: {{ role.entry_level_requirements }}</p>
+        <div class="form-actions">
+            <a class="button button-secondary" href="{{ url_for('skill_gap', job_role=role.role_id) }}">Analyze skill gap</a>
+            <a class="text-link" href="{{ url_for('recommendations') }}">Back to recommendations</a>
+        </div>
+    </article>
+</section>
+{% endblock %}

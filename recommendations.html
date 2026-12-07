@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow">Your career matches</p>
+    <h1>Career recommendations</h1>
+    <p>Roles are ranked by the existing content-based recommendation engine.</p>
+</section>
+<section class="container results-section">
+    {% if recommendations %}
+        <div class="notice notice-neutral">
+            Match scores show similarity to catalogue skills and role information. They are not the probability of getting hired.
+        </div>
+        <div class="recommendation-list">
+            {% for item in recommendations %}
+                <article class="recommendation-card">
+                    <div class="recommendation-topline">
+                        <div>
+                            <p class="eyebrow">{{ item.category }}</p>
+                            <h2>{{ item.title }}</h2>
+                        </div>
+                        <div class="score-badge" aria-label="Match score {{ item.match_score }} percent">
+                            <strong>{{ "%.1f"|format(item.match_score) }}%</strong>
+                            <span>match</span>
+                        </div>
+                    </div>
+                    <p>{{ item.description }}</p>
+                    <div class="match-columns">
+                        <div>
+                            <h3>Skills you have</h3>
+                            {% if item.matching_skills %}
+                                <ul class="tag-list">{% for skill in item.matching_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+                            {% else %}<p class="muted">No exact skill matches yet.</p>{% endif %}
+                        </div>
+                        <div>
+                            <h3>Essential skills to build</h3>
+                            {% if item.missing_essential_skills or item.missing_essential_skill_groups %}
+                                <ul class="compact-list">
+                                    {% for skill in item.missing_essential_skills %}<li>{{ skill }}</li>{% endfor %}
+                                    {% for group in item.missing_essential_skill_groups %}<li>Choose one: {{ group.alternatives|join(' / ') }}</li>{% endfor %}
+                                </ul>
+                            {% else %}<p class="muted">All listed essential requirements matched.</p>{% endif %}
+                        </div>
+                        <div>
+                            <h3>Optional skills to explore</h3>
+                            {% if item.missing_optional_skills %}
+                                <ul class="compact-list">{% for skill in item.missing_optional_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+                            {% else %}<p class="muted">No optional skill gaps.</p>{% endif %}
+                        </div>
+                    </div>
+                    <p class="reason"><strong>Why this role:</strong> {{ item.why_recommended }}</p>
+                    <a class="button button-secondary" href="{{ url_for('job_details', role_id=item.role_id) }}">View Details</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Recommendations are not available yet</h2>
+            <p>{{ message or "Add at least one skill to see career recommendations." }}</p>
+            <a class="button button-primary" href="{{ url_for('profile') }}">Update career profile</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="resume-analyzer-page">
+    <section class="page-heading container resume-page-heading">
+        <p class="eyebrow">Resume Analyzer · Private, local processing</p>
+        <h1>Compare your resume with an IT role</h1>
+        <p>Upload a PDF or DOCX to identify catalogue-listed skills and compare them with one of the project's IT roles. Your file is processed in memory and is not saved.</p>
+    </section>
+
+    <section class="container resume-upload-layout" aria-label="Resume upload">
+        <form id="resume-upload-form" class="form-card resume-upload-card" method="post" enctype="multipart/form-data" data-resume-form>
+            <div class="form-section">
+                <h2>Upload your resume</h2>
+                <label for="resume-file">Resume file
+                    <input id="resume-file" name="resume" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+                </label>
+                <p class="field-help">PDF or DOCX only · Maximum file size 5 MB. Scanned PDFs without selectable text are not supported; OCR is not provided.</p>
+            </div>
+            <div class="form-section">
+                <h2>Choose a target role</h2>
+                <label for="target-role">Target IT job role
+                    <select id="target-role" name="target_role" required>
+                        <option value="suggest" {% if selected_role == "suggest" %}selected{% endif %}>Suggest from my resume skills</option>
+                        {% for role in roles %}
+                            <option value="{{ role.role_id }}" {% if selected_role == role.role_id %}selected{% endif %}>{{ role.title }} · {{ role.category }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <p class="field-help">Role suggestions, when requested, come from the existing project recommender. You can also choose any catalogue role directly.</p>
+            </div>
+            <div class="form-actions">
+                <button class="button button-primary" type="submit" data-resume-submit>Analyze Resume</button>
+                <span class="field-help" data-resume-progress role="status" hidden>Extracting text and checking catalogue skills…</span>
+            </div>
+        </form>
+        <aside class="info-card resume-upload-info">
+            <h2>What this report means</h2>
+            <p>Explicit skills are identified from a skills section or stated alongside experience or use. Uncertain mentions are shown separately and do not count as present.</p>
+            <p><strong>Required-skill match</strong> is matched required skills divided by the role's listed required skills. It is not an ATS score, hiring probability, or guarantee.</p>
+            <p>A skill not found in the extracted text may still be one you know. Missing means it was not identified in this resume.</p>
+            <p>Documents are parsed in memory only. Their text is not sent to Ollama or another AI service.</p>
+        </aside>
+    </section>
+
+    {% if report %}
+    <section id="resume-report" class="container resume-report-dashboard" aria-labelledby="resume-report-title" tabindex="-1" data-resume-report>
+        <header class="resume-report-heading">
+            <div>
+                <p class="eyebrow">Analysis results</p>
+                <h2 id="resume-report-title">Resume Analysis Report</h2>
+                <p class="resume-report-file"><strong>File:</strong> <span>{{ uploaded_filename }}</span></p>
+            </div>
+            <div class="resume-report-status" role="status">
+                <span class="resume-status-indicator" aria-hidden="true"></span>
+                {% if report.extraction_succeeded %}Text extraction succeeded{% else %}Text extraction failed{% endif %}
+            </div>
+        </header>
+
+        <section class="resume-summary-grid" aria-label="Analysis summary">
+            <article class="resume-summary-card">
+                <span class="resume-summary-label">Required skills matched</span>
+                <strong>{{ report.matched_required_skills|length }} <span>/ {{ report.target_role.required_skills|length }}</span></strong>
+                <span class="resume-summary-detail">Catalogue requirements found in the text</span>
+            </article>
+            <article class="resume-summary-card resume-summary-primary">
+                <span class="resume-summary-label">Required-skill match</span>
+                <strong>{{ "%.1f"|format(report.required_skill_match_percent) }}%</strong>
+                <span class="resume-summary-detail">Matched required skills ÷ listed required skills</span>
+            </article>
+            <article class="resume-summary-card">
+                <span class="resume-summary-label">Skills detected</span>
+                <strong>{{ report.explicit_skills|length }}</strong>
+                <span class="resume-summary-detail">Explicit catalogue skills in the extracted text</span>
+            </article>
+            <article class="resume-summary-card">
+                <span class="resume-summary-label">Required skills not found</span>
+                <strong>{{ report.missing_required_skills|length }}</strong>
+                <span class="resume-summary-detail">Not identified in this resume text</span>
+            </article>
+        </section>
+
+        {% if report.role_suggestions %}
+        <section class="resume-report-card resume-role-suggestions" aria-labelledby="resume-suggestions-heading">
+            <h3 id="resume-suggestions-heading">Role suggestions</h3>
+            <ul class="resume-suggestion-list">
+                {% for suggestion in report.role_suggestions %}
+                    <li><a href="{{ url_for('job_details', role_id=suggestion.role_id) }}">{{ suggestion.title }}</a><span>{{ suggestion.category }}{% if suggestion.match_score is not none %} · Catalogue similarity {{ suggestion.match_score }}%{% endif %}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        <section class="resume-report-card resume-target-match" aria-labelledby="resume-target-heading">
+            <div class="resume-target-topline">
+                <div>
+                    <p class="eyebrow">{{ report.target_role.category }}</p>
+                    <h3 id="resume-target-heading">{{ report.target_role.title }}</h3>
+                </div>
+                <div class="resume-match-score">
+                    <strong>{{ "%.1f"|format(report.required_skill_match_percent) }}%</strong>
+                    <span>required-skill match</span>
+                </div>
+            </div>
+            <p class="resume-role-description">{{ report.target_role.description }}</p>
+            <p class="resume-match-explanation">{{ report.match_formula }}. Alternative skill groups are listed separately. “Not found” means the analyzer did not identify a skill in the extracted text; it does not prove that you lack it.</p>
+            <div class="resume-match-grid">
+                <section>
+                    <h4>Required skills matched <span>{{ report.matched_required_skills|length }}</span></h4>
+                    {% if report.matched_required_skills %}
+                        <ul class="resume-skill-chips">{% for skill in report.matched_required_skills %}<li class="resume-skill-matched">{{ skill }}</li>{% endfor %}</ul>
+                    {% else %}<p class="resume-empty-note">None were identified in the resume text.</p>{% endif %}
+                </section>
+                <section>
+                    <h4>Required skills not found <span>{{ report.missing_required_skills|length }}</span></h4>
+                    {% if report.missing_required_skills %}
+                        <ul class="resume-skill-chips">{% for skill in report.missing_required_skills %}<li class="resume-skill-missing">{{ skill }}</li>{% endfor %}</ul>
+                    {% else %}<p class="resume-empty-note">All listed required skills were identified.</p>{% endif %}
+                </section>
+            </div>
+            {% if report.alternative_skill_groups %}
+            <section class="resume-subsection">
+                <h4>Alternative skill requirements</h4>
+                <ul class="resume-alternative-list">
+                    {% for group in report.alternative_skill_groups %}
+                        <li><strong>{{ group.group }}</strong><span>{% if group.satisfied %}Matched: {{ group.matched_alternatives|join(", ") }}{% else %}Not found — choose one: {{ group.alternatives|join(", ") }}{% endif %}</span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+            <section class="resume-subsection">
+                <h4>Other relevant catalogue skills</h4>
+                {% if report.other_relevant_skills %}
+                    <ul class="resume-skill-chips">{% for skill in report.other_relevant_skills %}<li class="resume-skill-other">{{ skill }}</li>{% endfor %}</ul>
+                {% else %}<p class="resume-empty-note">No other catalogue skills were identified.</p>{% endif %}
+            </section>
+        </section>
+
+        <section class="resume-overview" aria-labelledby="resume-overview-heading">
+            <header class="resume-section-heading">
+                <div>
+                    <p class="eyebrow">Extracted content</p>
+                    <h3 id="resume-overview-heading">Resume overview</h3>
+                </div>
+                <p>Only text and sections returned by the existing extractor are shown.</p>
+            </header>
+            <div class="resume-overview-grid">
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Contact information</h4>
+                    <p class="resume-empty-note">Not detected. Contact details are not extracted into this report.</p>
+                </article>
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Summary or objective</h4>
+                    {% if "Summary" in report.sections_identified %}
+                        <p class="resume-empty-note">Section heading identified; its text is not included in the extracted report fields.</p>
+                    {% else %}
+                        <p class="resume-empty-note">Not detected.</p>
+                    {% endif %}
+                </article>
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Education</h4>
+                    {% if report.section_details.Education %}<ul class="resume-detail-list">{% for line in report.section_details.Education %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="resume-empty-note">{% if "Education" in report.sections_identified %}No education details returned.{% else %}Not detected.{% endif %}</p>{% endif %}
+                </article>
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Technical skills</h4>
+                    {% if report.explicit_skills %}<ul class="resume-skill-chips">{% for skill in report.explicit_skills %}<li class="resume-skill-neutral">{{ skill }}</li>{% endfor %}</ul>{% else %}<p class="resume-empty-note">No catalogue skills were confidently identified.</p>{% endif %}
+                    {% if report.uncertain_skills %}
+                        <p class="resume-inline-label">Uncertain mentions</p>
+                        <ul class="resume-skill-chips">{% for skill in report.uncertain_skills %}<li class="resume-skill-other">{{ skill }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </article>
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Projects</h4>
+                    {% if report.section_details.Projects %}<ul class="resume-detail-list">{% for line in report.section_details.Projects %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="resume-empty-note">{% if "Projects" in report.sections_identified %}No project details returned.{% else %}Not detected.{% endif %}</p>{% endif %}
+                </article>
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Work experience</h4>
+                    {% if report.section_details.Experience %}<ul class="resume-detail-list">{% for line in report.section_details.Experience %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="resume-empty-note">{% if "Experience" in report.sections_identified %}No experience details returned.{% else %}Not detected.{% endif %}</p>{% endif %}
+                </article>
+                <article class="resume-report-card resume-overview-card">
+                    <h4>Certifications</h4>
+                    {% if report.section_details.Certifications %}<ul class="resume-detail-list">{% for line in report.section_details.Certifications %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="resume-empty-note">{% if "Certifications" in report.sections_identified %}No certification details returned.{% else %}Not detected.{% endif %}</p>{% endif %}
+                </article>
+            </div>
+            <p class="resume-extraction-note">{{ report.extraction_note }} {{ report.uncertain_skill_note }}</p>
+        </section>
+
+        <section class="resume-guidance-grid" aria-label="Resume guidance">
+            <article class="resume-report-card resume-guidance-card">
+                <h3>Resume strengths</h3>
+                <ul class="resume-bullet-list">{% for strength in report.strengths %}<li>{{ strength }}</li>{% endfor %}</ul>
+            </article>
+            <article class="resume-report-card resume-guidance-card">
+                <h3>Improvement suggestions</h3>
+                <ul class="resume-bullet-list">{% for suggestion in report.improvement_suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
+                {% if report.sections_not_found %}
+                    <p class="resume-muted-note">No headings were identified for: {{ report.sections_not_found|join(", ") }}. These sections may be present under different names.</p>
+                {% endif %}
+            </article>
+            <article class="resume-report-card resume-guidance-card resume-learning-card">
+                <h3>Personalized learning plan</h3>
+                <p>Prioritized by the existing skill-gap analyzer for {{ report.target_role.title }}:</p>
+                {% if report.learning_plan %}
+                    <ol class="resume-learning-list">{% for skill in report.learning_plan %}<li>{{ skill }}</li>{% endfor %}</ol>
+                {% else %}
+                    <p class="resume-empty-note">No additional catalogue learning priorities were returned for this role.</p>
+                {% endif %}
+            </article>
+        </section>
+
+        <aside class="resume-report-notice">
+            <strong>Educational guidance</strong>
+            <p>This report reflects extracted text and the project's curated catalogue. It is not an ATS assessment or hiring decision, and a skill not found in the resume is not proof that you do not have it.</p>
+        </aside>
+        <nav class="resume-report-actions" aria-label="Next actions">
+            <a class="button button-primary" href="{{ url_for('resume_analyzer') }}#resume-upload-form">Analyze Another Resume</a>
+            <a class="button button-secondary" href="{{ url_for('job_details', role_id=report.target_role.role_id) }}">View Role Catalogue Details</a>
+            <a class="button button-secondary" href="{{ url_for('skill_gap', job_role=report.target_role.role_id) }}">Open Skill Gap Analysis</a>
+            <a class="text-link" href="{{ url_for('assistant_page') }}">Ask AI Career Assistant</a>
+        </nav>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore IT career paths using your skills and interests.">
+    <title>{% if title %}{{ title }} · {% endif %}Career Compass</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body{% if request.endpoint == "index" %} class="home-body"{% elif request.endpoint == "resume_analyzer" %} class="resume-body"{% elif request.endpoint == "profile" %} class="profile-body"{% elif request.endpoint == "skill_gap" %} class="skill-gap-body"{% endif %}>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('index') }}">Career Compass</a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+                <span class="sr-only">Toggle navigation</span>
+                <span aria-hidden="true">☰</span>
+            </button>
+            <div class="nav-links" id="primary-navigation">
+                <a href="{{ url_for('index') }}"{% if request.endpoint == "index" %} aria-current="page"{% endif %}>Home</a>
+                <a href="{{ url_for('profile') }}"{% if request.endpoint == "profile" %} aria-current="page"{% endif %}>Career Profile</a>
+                <a href="{{ url_for('skill_gap') }}"{% if request.endpoint == "skill_gap" %} aria-current="page"{% endif %}>Skill Gap</a>
+                <a href="{{ url_for('recommendations') }}"{% if request.endpoint in ["recommendations", "job_details"] %} aria-current="page"{% endif %}>Recommendations</a>
+                <a href="{{ url_for('resume_analyzer') }}"{% if request.endpoint == "resume_analyzer" %} aria-current="page"{% endif %}>Resume Analyzer</a>
+                <a href="{{ url_for('assistant_page') }}"{% if request.endpoint == "assistant_page" %} aria-current="page"{% endif %}>AI Assistant</a>
+            </div>
+        </nav>
+    </header>
+    <main id="main-content" class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-list" aria-live="polite">
+                        {% for category, message in messages %}
+                            <p class="flash flash-{{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <p><strong>Career Compass</strong> · A learning project for exploring IT career paths.</p>
+            <p>Match scores reflect catalogue similarity, not hiring outcomes.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="skill-gap-page" data-skill-gap-page>
+    <section class="page-heading container gap-page-heading">
+        <p class="eyebrow">Plan your next learning steps</p>
+        <h1>Find the skills you need next.</h1>
+        <p>Compare your current skills with the requirements of your target IT role and get a prioritized learning plan.</p>
+    </section>
+
+    <section class="container gap-form-wrap" aria-label="Skill-gap analysis form">
+        <form id="gap-analysis-form" class="gap-form-card" method="post" action="{{ url_for('skill_gap') }}" data-gap-form>
+            <section class="gap-form-section" aria-labelledby="gap-role-heading">
+                <div class="gap-step-heading">
+                    <span class="gap-step-index" aria-hidden="true">01</span>
+                    <div>
+                        <h2 id="gap-role-heading">Choose your target role</h2>
+                        <p>Select a role from the Career Compass catalogue.</p>
+                    </div>
+                </div>
+                <div class="gap-role-picker" data-gap-role-picker>
+                    <label for="gap-role-search">Target IT role</label>
+                    <input type="hidden" name="job_role" value="{{ selected_role }}" data-gap-role-value>
+                    <input
+                        id="gap-role-search"
+                        type="text"
+                        placeholder="Search roles, e.g. Data Analyst"
+                        autocomplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-controls="gap-role-suggestions"
+                        aria-expanded="false"
+                        aria-describedby="gap-role-help"
+                        data-gap-role-input
+                        value="{% for role in roles %}{% if role.role_id == selected_role %}{{ role.title }}{% endif %}{% endfor %}"
+                    >
+                    <ul id="gap-role-suggestions" class="gap-suggestions" role="listbox" aria-label="Target role suggestions" hidden data-gap-role-suggestions></ul>
+                    <p id="gap-role-help" class="gap-field-help">Search the existing role catalogue; no other profile details are required.</p>
+                </div>
+            </section>
+
+            <section class="gap-form-section" aria-labelledby="gap-skills-heading">
+                <div class="gap-step-heading">
+                    <span class="gap-step-index" aria-hidden="true">02</span>
+                    <div>
+                        <h2 id="gap-skills-heading">Add your current skills</h2>
+                        <p>Choose catalogue matches or add skills not listed.</p>
+                    </div>
+                </div>
+                <div class="gap-skill-picker">
+                    <label for="gap-skill-input">Search and add skills</label>
+                    <input
+                        id="gap-skill-input"
+                        type="text"
+                        maxlength="80"
+                        placeholder="Search skills, e.g. Python, SQL, Excel…"
+                        autocomplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-controls="gap-skill-suggestions"
+                        aria-expanded="false"
+                        aria-describedby="gap-skill-help gap-skill-status"
+                        data-gap-skill-input
+                    >
+                    <ul id="gap-skill-suggestions" class="gap-suggestions" role="listbox" aria-label="Skill suggestions" hidden data-gap-skill-suggestions></ul>
+                    <p id="gap-skill-help" class="gap-field-help">Press Enter to add a custom skill when it is not in the catalogue.</p>
+                    <p id="gap-skill-status" class="gap-skill-status" role="status" aria-live="polite" data-gap-skill-status></p>
+                </div>
+                <ul class="gap-selected-skills" aria-label="Selected skills" data-gap-selected-skills>
+                    {% for skill in selected_skills %}
+                        <li class="gap-skill-chip" data-gap-skill-chip>
+                            <span>{{ skill }}</span>
+                            <input type="hidden" name="gap_skills" value="{{ skill }}">
+                            <button type="button" aria-label="Remove {{ skill }}" data-gap-remove-skill>×</button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <div class="gap-submit-area">
+                <p class="gap-help-note">Essential skills determine coverage. Optional skills are shown separately. A skill not identified in your profile may still be one you know.</p>
+                <button class="button button-primary gap-submit-button" type="submit">Analyze My Skill Gap</button>
+            </div>
+        </form>
+    </section>
+
+    {% if result %}
+    <section id="skill-gap-results" class="container gap-results" aria-labelledby="gap-results-heading" tabindex="-1" data-gap-results>
+        <header class="gap-results-heading">
+            <div>
+                <p class="eyebrow">Your analysis</p>
+                <h2 id="gap-results-heading">{{ result.role_title }}</h2>
+                <p>{{ result.role_description }}</p>
+            </div>
+            <div class="gap-coverage-score">
+                <strong>{{ "%.1f"|format(result.essential_skill_coverage_percent) }}%</strong>
+                <span>essential skill coverage</span>
+            </div>
+        </header>
+        <p class="gap-coverage-explanation">Coverage is the percentage of essential requirements matched: {{ result.matched_essential_skills|length + (result.alternative_skill_groups|selectattr('satisfied', 'equalto', true)|list|length) }} matched out of {{ result.matched_essential_skills|length + result.missing_essential_skills|length + result.alternative_skill_groups|length }} essential requirements. Optional skills do not change this percentage.</p>
+
+        <div class="gap-results-grid">
+            <article class="gap-result-card">
+                <h3>Required skills matched <span>{{ result.matched_essential_skills|length }}</span></h3>
+                {% if result.matched_essential_skills %}
+                    <ul class="gap-result-chips">{% for skill in result.matched_essential_skills %}<li class="is-matched">{{ skill }}</li>{% endfor %}</ul>
+                {% else %}<p class="gap-empty-note">No required skills were identified yet.</p>{% endif %}
+            </article>
+            <article class="gap-result-card">
+                <h3>Essential requirements not identified <span>{{ result.missing_essential_skills|length + (result.alternative_skill_groups|selectattr('satisfied', 'equalto', false)|list|length) }}</span></h3>
+                {% if result.missing_essential_skills %}
+                    <ul class="gap-result-chips">{% for skill in result.missing_essential_skills %}<li class="is-missing">{{ skill }}</li>{% endfor %}</ul>
+                {% else %}<p class="gap-empty-note">All individual essential skills were identified.</p>{% endif %}
+                {% for group in result.alternative_skill_groups if not group.satisfied %}
+                    <div class="gap-alternative-item"><strong>{{ group.group }}</strong><span>Choose one: {{ group.alternatives|join(", ") }}</span></div>
+                {% endfor %}
+            </article>
+            {% if result.alternative_skill_groups|selectattr('satisfied', 'equalto', true)|list %}
+            <article class="gap-result-card">
+                <h3>Alternative requirements met</h3>
+                {% for group in result.alternative_skill_groups if group.satisfied %}
+                    <div class="gap-alternative-item"><strong>{{ group.group }}</strong><span>{{ group.matched_alternatives|join(", ") }}</span></div>
+                {% endfor %}
+            </article>
+            {% endif %}
+            <article class="gap-result-card">
+                <h3>Optional skills matched <span>{{ result.matched_optional_skills|length }}</span></h3>
+                {% if result.matched_optional_skills %}
+                    <ul class="gap-result-chips">{% for skill in result.matched_optional_skills %}<li class="is-optional-matched">{{ skill }}</li>{% endfor %}</ul>
+                {% else %}<p class="gap-empty-note">No optional skills were identified.</p>{% endif %}
+                <h4>Optional skills to explore</h4>
+                {% if result.missing_optional_skills %}
+                    <ul class="gap-result-chips">{% for skill in result.missing_optional_skills %}<li class="is-optional">{{ skill }}</li>{% endfor %}</ul>
+                {% else %}<p class="gap-empty-note">No additional optional skills are listed.</p>{% endif %}
+            </article>
+        </div>
+
+        <article class="gap-learning-card">
+            <div>
+                <p class="eyebrow">Recommended next steps</p>
+                <h3>Prioritized learning plan</h3>
+                <p>Prioritized by the existing skill-gap analyzer for {{ result.role_title }}.</p>
+            </div>
+            {% if result.recommended_next_skills %}
+                <ol class="gap-learning-list">{% for skill in result.recommended_next_skills %}<li>{{ skill }}</li>{% endfor %}</ol>
+            {% else %}
+                <p class="gap-empty-note">No additional learning priorities were returned for this role.</p>
+            {% endif %}
+        </article>
+
+        <p class="gap-result-notice">Skills not identified are learning opportunities, not proof that you lack them.</p>
+        <nav class="gap-result-actions" aria-label="Next actions">
+            <a class="button button-secondary" href="{{ url_for('job_details', role_id=result.role_id) }}">View Role Catalogue Details</a>
+            <a class="text-link" href="{{ url_for('assistant_page') }}">Ask AI Career Assistant</a>
+        </nav>
+    </section>
+    {% endif %}
+    <script type="application/json" id="gap-catalogue-data">{{ {"skills": skills, "roles": role_options}|tojson }}</script>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container empty-state page-empty">
+    <p class="eyebrow">404</p>
+    <h1>We couldn't find that page</h1>
+    <p>The role or page may not exist in the current career catalogue.</p>
+    <a class="button button-primary" href="{{ url_for('index') }}">Return home</a>
+</section>
+{% endblock %}

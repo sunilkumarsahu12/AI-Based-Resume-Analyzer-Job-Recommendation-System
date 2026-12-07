@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="home-page">
+    <section class="home-hero">
+        <div class="container home-hero-grid">
+            <div class="home-hero-copy">
+                <p class="home-eyebrow">Your IT career journey starts here</p>
+                <h1>Find your next step <span>in tech.</span></h1>
+                <p class="home-hero-intro">Explore IT roles through catalogue-based ML recommendations, see which skills to build, and plan your next move with a local AI career assistant.</p>
+                <div class="home-hero-actions">
+                    <a class="button button-primary button-large" href="{{ url_for('profile') }}">Explore Careers</a>
+                    <a class="button button-secondary button-large" href="{{ url_for('skill_gap') }}">Explore Job Roles</a>
+                </div>
+            </div>
+            <aside class="home-workflow" aria-label="Career Compass workflow">
+                <p class="home-workflow-label">A practical path forward</p>
+                <ol class="home-workflow-list">
+                    <li><span>01</span><strong>Start with your skills</strong></li>
+                    <li><span>02</span><strong>Explore matching roles</strong></li>
+                    <li><span>03</span><strong>Choose what to learn next</strong></li>
+                </ol>
+                <p class="home-workflow-note">Recommendations and skill guidance are grounded in the project's IT career catalogue.</p>
+            </aside>
+        </div>
+    </section>
+
+    <section class="container home-section" aria-labelledby="home-features-heading">
+        <div class="home-section-heading">
+            <p class="home-eyebrow">Career tools</p>
+            <h2 id="home-features-heading">Everything you need to plan your IT career</h2>
+        </div>
+        <div class="home-feature-grid">
+            <article class="home-feature-card">
+                <h3>Career Profile</h3>
+                <p>Add your current skills and interests to build your career profile.</p>
+                <a href="{{ url_for('profile') }}">Build Profile <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="home-feature-card">
+                <h3>Job Recommendations</h3>
+                <p>Explore IT roles ranked by how closely they match your skills.</p>
+                <p class="home-feature-note">A career profile is required for personalized recommendations.</p>
+                <a href="{{ url_for('recommendations') }}">Explore Roles <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="home-feature-card">
+                <h3>Skill Gap Analysis</h3>
+                <p>Compare your skills with role requirements and identify what to learn next.</p>
+                <a href="{{ url_for('skill_gap') }}">Check Skill Gaps <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="home-feature-card">
+                <h3>Resume Analyzer</h3>
+                <p>Extract resume skills and compare them with the requirements of an IT role.</p>
+                <a href="{{ url_for('resume_analyzer') }}">Analyze Resume <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="home-feature-card">
+                <h3>AI Career Assistant</h3>
+                <p>Ask IT career questions, understand technical concepts, and get guidance from a local AI assistant.</p>
+                <a href="{{ url_for('assistant_page') }}">Ask the Assistant <span aria-hidden="true">→</span></a>
+            </article>
+        </div>
+    </section>
+
+    <section class="home-how-section" aria-labelledby="home-how-heading">
+        <div class="container">
+            <div class="home-section-heading">
+                <p class="home-eyebrow">How it works</p>
+                <h2 id="home-how-heading">Turn your current skills into a next step</h2>
+            </div>
+            <ol class="home-steps">
+                <li>
+                    <span class="home-step-number">01</span>
+                    <h3>Share Your Skills</h3>
+                    <p>Enter your current skills, tools, and areas of interest.</p>
+                </li>
+                <li>
+                    <span class="home-step-number">02</span>
+                    <h3>Explore Suitable Roles</h3>
+                    <p>Review recommendations ranked against the project's career catalogue and matching logic.</p>
+                </li>
+                <li>
+                    <span class="home-step-number">03</span>
+                    <h3>Plan Your Next Step</h3>
+                    <p>Identify missing skills, analyze your resume, and explore learning priorities.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="container home-final-cta" aria-labelledby="home-cta-heading">
+        <div>
+            <p class="home-eyebrow">Start with what you know</p>
+            <h2 id="home-cta-heading">Build your career profile.</h2>
+        </div>
+        <a class="button button-primary" href="{{ url_for('profile') }}">Create Profile</a>
+    </section>
+</div>
+{% endblock %}
